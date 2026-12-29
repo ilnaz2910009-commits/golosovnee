@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Битва новогодних витрин · ПВЗ 2027</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #d4242b;
+    --green: #165b33;
+    --gold: #f8b229;
+    --dark: #0b1d2e;
+    --snow: #f0f8ff;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(180deg, #0b1d2e 0%, #1a3a52 50%, #0b1d2e 100%);
+    color: #fff;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .snowflakes {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -20px;
+    color: #fff;
+    font-size: 1.2em;
+    animation: fall linear infinite;
+    opacity: 0.8;
+    text-shadow: 0 0 5px rgba(255,255,255,0.5);
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) translateX(50px) rotate(360deg); opacity: 0.3; }
+  }
+
+  .garland {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 40px;
+    z-index: 100;
+    display: flex;
+    justify-content: space-around;
+    background: rgba(0,0,0,0.3);
+    padding: 0 10px;
+  }
+  .bulb {
+    width: 14px; height: 22px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    margin-top: 8px;
+    animation: blink 1.5s infinite alternate;
+    box-shadow: 0 0 10px currentColor;
+  }
+  .bulb:nth-child(4n+1) { background: #ff3b3b; color: #ff3b3b; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #ffd700; color: #ffd700; animation-delay: 0.3s; }
+  .bulb:nth-child(4n+3) { background: #00e676; color: #00e676; animation-delay: 0.6s; }
+  .bulb:nth-child(4n) { background: #2196f3; color: #2196f3; animation-delay: 0.9s; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.9); }
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 20px 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    background: radial-gradient(ellipse at center, rgba(212,36,43,0.25), transparent 70%);
+    border-radius: 30px;
+    margin-bottom: 30px;
+    position: relative;
+  }
+  .hero::before, .hero::after {
+    content: "🎄";
+    position: absolute;
+    font-size: 3rem;
+    top: 20px;
+  }
+  .hero::before { left: 20px; }
+  .hero::after { right: 20px; }
+
+  .hero h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ffd700, #ff6b6b, #ffd700);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shine 3s ease infinite;
+    text-shadow: 0 0 30px rgba(255,215,0,0.3);
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  @keyframes shine {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    max-width: 700px;
+    margin: 0 auto 24px;
+    color: #e0f0ff;
+  }
+
+  .stats {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .stat {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(212,36,43,0.15));
+    backdrop-filter: blur(10px);
+    padding: 18px 28px;
+    border-radius: 20px;
+    border: 2px solid rgba(255,215,0,0.3);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    min-width: 110px;
+  }
+  .stat-num {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255,215,0,0.5);
+  }
+  .stat-label { font-size: 0.85rem; opacity: 0.9; color: #fff; }
+
+  .cta-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #d4242b, #ff6b6b);
+    color: #fff;
+    padding: 16px 36px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin: 8px;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(212,36,43,0.4);
+  }
+  .cta-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 32px rgba(212,36,43,0.6);
+    border-color: #ffd700;
+  }
+  .cta-btn.secondary {
+    background: linear-gradient(135deg, #165b33, #00e676);
+    box-shadow: 0 8px 24px rgba(22,91,51,0.4);
+  }
+  .cta-btn.secondary:hover {
+    box-shadow: 0 12px 32px rgba(22,91,51,0.6);
+  }
+
+  .live-board {
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(212,36,43,0.1));
+    border-radius: 30px;
+    padding: 36px;
+    margin: 30px 0;
+    border: 2px solid rgba(255,215,0,0.4);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .live-board::before {
+    content: "👑";
+    position: absolute;
+    top: 10px; left: 20px;
+    font-size: 2rem;
+    animation: bounce 2s infinite;
+  }
+  .live-board::after {
+    content: "🏆";
+    position: absolute;
+    top: 10px; right: 20px;
+    font-size: 2rem;
+    animation: bounce 2s infinite 0.5s;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .live-board h2 {
+    color: #ffd700;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+  }
+  .leader {
+    font-size: 1.4rem;
+    margin: 20px 0;
+    min-height: 40px;
+  }
+  .leader-name {
+    color: #ffd700;
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+  .total-votes { opacity: 0.9; font-size: 1rem; }
+
+  .how-to {
+    background: linear-gradient(135deg, rgba(22,91,51,0.2), rgba(0,230,118,0.1));
+    border-radius: 30px;
+    padding: 36px;
+    margin: 30px 0;
+    border: 2px solid rgba(0,230,118,0.3);
+  }
+  .how-to h2 {
+    text-align: center;
+    margin-bottom: 28px;
+    color: #ffd700;
+    font-size: 1.8rem;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .step {
+    background: rgba(255,255,255,0.08);
+    padding: 24px 20px;
+    border-radius: 20px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: transform 0.3s;
+  }
+  .step:hover { transform: translateY(-5px); }
+  .step-num {
+    display: inline-block;
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #d4242b, #ff6b6b);
+    border-radius: 50%;
+    line-height: 48px;
+    font-weight: 900;
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 15px rgba(212,36,43,0.5);
+  }
+  .step h4 { margin-bottom: 8px; color: #ffd700; }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .feature {
+    background: rgba(255,255,255,0.08);
+    padding: 16px;
+    border-radius: 16px;
+    text-align: center;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255,215,0,0.2);
+  }
+
+  .video-section { padding: 30px 0; }
+  .video-section h2 {
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: 2.2rem;
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+  .video-section .subtitle {
+    text-align: center;
+    opacity: 0.9;
+    margin-bottom: 36px;
+    font-size: 1.05rem;
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px;
+  }
+  .video-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    transition: all 0.4s;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid rgba(255,215,0,0.2);
+    position: relative;
+  }
+  .video-card::before {
+    content: "🎁";
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 1.5rem;
+    z-index: 10;
+    animation: swing 2s ease-in-out infinite;
+  }
+  @keyframes swing {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+  }
+  .video-card:hover {
+    transform: translateY(-8px);
+    border-color: #ffd700;
+    box-shadow: 0 15px 50px rgba(255,215,0,0.3);
+  }
+  .video-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background: #000;
+  }
+  .video-wrapper video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card-info {
+    padding: 20px;
+    color: #fff;
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(22,91,51,0.3), rgba(11,29,46,0.6));
+  }
+  .card-info h3 {
+    margin-bottom: 6px;
+    font-size: 1.3rem;
+    color: #ffd700;
+  }
+  .card-info p {
+    color: #c0d8e8;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+  .vote-count {
+    font-size: 0.95rem;
+    color: #fff;
+    margin-bottom: 14px;
+    background: rgba(0,0,0,0.3);
+    padding: 8px 16px;
+    border-radius: 20px;
+    display: inline-block;
+    align-self: center;
+  }
+  .vote-count strong {
+    color: #ffd700;
+    font-size: 1.3rem;
+    font-weight: 900;
+  }
+  .vote-btn {
+    background: linear-gradient(135deg, #d4242b, #ff6b6b);
+    color: #fff;
+    border: 2px solid transparent;
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s;
+    margin-top: auto;
+    box-shadow: 0 6px 20px rgba(212,36,43,0.4);
+  }
+  .vote-btn:hover:not(:disabled) {
+    transform: scale(1.05);
+    border-color: #ffd700;
+    box-shadow: 0 8px 25px rgba(212,36,43,0.6);
+  }
+  .vote-btn:disabled {
+    background: linear-gradient(135deg, #555, #777);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .vote-btn.voted {
+    background: linear-gradient(135deg, #165b33, #00e676);
+    box-shadow: 0 6px 20px rgba(22,91,51,0.5);
+  }
+
+  .admin {
+    background: linear-gradient(135deg, rgba(212,36,43,0.15), rgba(255,107,107,0.1));
+    border-radius: 24px;
+    padding: 28px;
+    margin: 40px 0;
+    text-align: center;
+    border: 2px solid rgba(212,36,43,0.3);
+  }
+  .admin h3 { margin-bottom: 18px; color: #ffd700; font-size: 1.4rem; }
+  .admin-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .reset-btn {
+    padding: 12px 24px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border: 2px solid;
+    transition: all 0.3s;
+    background: rgba(212,36,43,0.2);
+    color: #ff6b6b;
+    border-color: #ff6b6b;
+  }
+  .reset-btn:hover { background: rgba(212,36,43,0.4); }
+
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    opacity: 0.85;
+    font-size: 0.95rem;
+    color: #c0d8e8;
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(5px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: linear-gradient(135deg, #1a3a52, #0b1d2e);
+    color: #fff;
+    border-radius: 24px;
+    padding: 36px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    border: 2px solid #ffd700;
+    box-shadow: 0 20px 60px rgba(255,215,0,0.3);
+    position: relative;
+  }
+  .modal::before {
+    content: "🎄";
+    position: absolute;
+    top: -20px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 2.5rem;
+  }
+  .modal h3 {
+    margin: 16px 0 12px;
+    font-size: 1.5rem;
+    color: #ffd700;
+  }
+  .modal p { margin-bottom: 24px; opacity: 0.9; }
+  .modal-buttons { display: flex; gap: 12px; }
+  .modal-buttons button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: all 0.3s;
+  }
+  .btn-cancel { background: rgba(255,255,255,0.15); color: #fff; }
+  .btn-cancel:hover { background: rgba(255,255,255,0.25); }
+  .btn-confirm {
+    background: linear-gradient(135deg, #d4242b, #ff6b6b);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(212,36,43,0.5);
+  }
+  .btn-confirm:hover { transform: scale(1.05); }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #165b33, #00e676);
+    color: #fff;
+    padding: 16px 32px;
+    border-radius: 50px;
+    font-weight: bold;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 2000;
+    pointer-events: none;
+    border: 2px solid #ffd700;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+  .toast.error { background: linear-gradient(135deg, #d4242b, #ff6b6b); }
+
+  .connection-status {
+    position: fixed;
+    top: 50px;
+    right: 20px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .connection-status.ok {
+    background: rgba(22,91,51,0.8);
+    border: 1px solid #00e676;
+  }
+  .connection-status.error {
+    background: rgba(212,36,43,0.8);
+    border: 1px solid #ff6b6b;
+  }
+
+  @media (max-width: 600px) {
+    .hero::before, .hero::after { display: none; }
+    .stat { min-width: 90px; padding: 14px 20px; }
+    .stat-num { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snowflakes" id="snowflakes"></div>
+<div class="garland" id="garland"></div>
+<div class="connection-status" id="conn-status">⏳ Подключение…</div>
+
+<div class="container">
+
+  <section class="hero">
+    <h1>🎄 Битва новогодних витрин ПВЗ</h1>
+    <p>Улица Химиков против улицы Юбилейной, Wildberries против Ozon. Смотри видеообзоры украшенных ПВЗ — рисунки на окнах, ёлки из снежинок, гирлянды и мишура — и отдай единственный голос самой праздничной витрине.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label">пункта</div></div>
+      <div class="stat"><div class="stat-num">2</div><div class="stat-label">улицы</div></div>
+      <div class="stat"><div class="stat-num" id="stat-votes">0</div><div class="stat-label">голосов</div></div>
+    </div>
+    <a href="#participants" class="cta-btn">🎁 Голосовать</a>
+    <a href="#board" class="cta-btn secondary">📊 Смотреть табло →</a>
+  </section>
+
+  <section id="board" class="live-board">
+    <h2>👑 Живое табло</h2>
+    <div class="leader">Сейчас лидирует — <span class="leader-name" id="leader-name">—</span> · <span id="leader-pct">0%</span></div>
+    <div class="total-votes">Всего голосов: <strong id="total-votes">0</strong> · дедлайна нет — голосование открыто постоянно</div>
+  </section>
+
+  <section class="how-to">
+    <h2>📋 Как голосовать</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Открой ссылку</h4>
+        <p>Сайт работает с телефона и компьютера, регистрация не нужна.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Смотри видео витрин</h4>
+        <p>У каждого пункта своё видео. Жми ▶ прямо в карточке.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Нажми «Голосовать»</h4>
+        <p>Подтверди выбор — голос мгновенно появится у всех в табло.</p>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feature">🗳️ 1 устройство — 1 голос</div>
+      <div class="feature">🌐 Общее табло для всех</div>
+      <div class="feature">⚡ Обновление в реальном времени</div>
+      <div class="feature">📤 Пригласи друзей голосовать</div>
+    </div>
+  </section>
+
+  <section id="participants" class="video-section">
+    <h2>🎬 Видеообзоры витрин</h2>
+    <p class="subtitle">Смотри видео и жми ▶ прямо в карточке, чтобы проголосовать!</p>
+
+    <div class="video-grid">
+
+      <div class="video-card" data-id="pvz1">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/1.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №1</h3>
+          <p>Улица Химиков · Wildberries</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+      <div class="video-card" data-id="pvz2">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/2.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №2</h3>
+          <p>Улица Химиков · Ozon</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+      <div class="video-card" data-id="pvz3">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/3.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №3</h3>
+          <p>Улица Юбилейной · Wildberries</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+      <div class="video-card" data-id="pvz4">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/4.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №4</h3>
+          <p>Улица Юбилейной · Ozon</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="admin">
+    <h3>🎬 Кабинет организатора</h3>
+    <div class="admin-buttons">
+      <button class="reset-btn" id="reset-btn">🗑️ Сбросить все голоса</button>
+    </div>
+  </section>
+
+  <footer>
+    🎄 С наступающим 2027! Пусть победит самая праздничная витрина ❄🎁
+  </footer>
+
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Отдать голос за <span id="modal-name">—</span>?</h3>
+    <p>⚠️ Голос один — изменить его будет нельзя</p>
+    <div class="modal-buttons">
+      <button class="btn-cancel" id="modal-cancel">Отмена</button>
+      <button class="btn-confirm" id="modal-confirm">Голосую! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "ТВОЙ_API_KEY",
+    authDomain: "ТВОЙ_PROJECT.firebaseapp.com",
+    projectId: "ТВОЙ_PROJECT_ID",
+    storageBucket: "ТВОЙ_PROJECT.appspot.com",
+    messagingSenderId: "ТВОЙ_SENDER_ID",
+    appId: "ТВОЙ_APP_ID"
+  };
+
+  let db = null;
+  let votesRef = null;
+  let firebaseOk = false;
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    votesRef = collection(db, "votes");
+    firebaseOk = true;
+    document.getElementById("conn-status").textContent = "✅ Подключено";
+    document.getElementById("conn-status").className = "connection-status ok";
+  } catch (err) {
+    console.error("Firebase init error:", err);
+    document.getElementById("conn-status").textContent = "❌ Firebase не настроен";
+    document.getElementById("conn-status").className = "connection-status error";
+  }
+
+  const pvzData = {
+    pvz1: { name: "ПВЗ №1", street: "Улица Химиков · WB" },
+    pvz2: { name: "ПВЗ №2", street: "Улица Химиков · Ozon" },
+    pvz3: { name: "ПВЗ №3", street: "Улица Юбилейной · WB" },
+    pvz4: { name: "ПВЗ №4", street: "Улица Юбилейной · Ozon" }
+  };
+
+  const STORAGE_KEY = "pvz_vote_2027";
+  const cards = document.querySelectorAll(".video-card");
+  const modal = document.getElementById("modal");
+  const modalName = document.getElementById("modal-name");
+  const toast = document.getElementById("toast");
+
+  let pendingId = null;
+  let currentVotes = {};
+
+  function hasVoted() {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  }
+  function getVotedId() {
+    return localStorage.getItem(STORAGE_KEY);
+  }
+
+  function showToast(msg, isError = false) {
+    toast.textContent = msg;
+    toast.className = "toast show" + (isError ? " error" : "");
+    setTimeout(() => toast.className = "toast", 2500);
+  }
+
+  function updateUI() {
+    let total = 0;
+    let leaderId = null;
+    let leaderCount = 0;
+
+    cards.forEach(card => {
+      const id = card.dataset.id;
+      const count = currentVotes[id] || 0;
+      card.querySelector(".count").textContent = count;
+      total += count;
+      if (count > leaderCount) {
+        leaderCount = count;
+        leaderId = id;
+      }
+
+      const btn = card.querySelector(".vote-btn");
+      const votedId = getVotedId();
+
+      if (votedId === id) {
+        btn.textContent = "✅ Голос принят!";
+        btn.classList.add("voted");
+        btn.disabled = true;
+      } else if (hasVoted()) {
+        btn.textContent = "Вы уже голосовали";
+        btn.disabled = true;
+        btn.classList.remove("voted");
+      } else {
+        btn.textContent = "🗳️ Голосовать";
+        btn.disabled = false;
+        btn.classList.remove("voted");
+      }
+    });
+
+    document.getElementById("stat-votes").textContent = total;
+    document.getElementById("total-votes").textContent = total;
+
+    const leaderEl = document.getElementById("leader-name");
+    const pctEl = document.getElementById("leader-pct");
+    if (leaderId && leaderCount > 0) {
+      const pct = Math.round((leaderCount / total) * 100);
+      leaderEl.textContent = `${pvzData[leaderId].name} (${pvzData[leaderId].street})`;
+      pctEl.textContent = `${pct}%`;
+    } else {
+      leaderEl.textContent = "—";
+      pctEl.textContent = "0%";
+    }
+  }
+
+  if (firebaseOk) {
+    onSnapshot(votesRef, (snapshot) => {
+      currentVotes = {};
+      snapshot.forEach(docSnap => {
+        currentVotes[docSnap.id] = docSnap.data().count || 0;
+      });
+      updateUI();
+    }, (err) => {
+      console.error("Firestore error:", err);
+      document.getElementById("conn-status").textContent = "❌ Ошибка подключения";
+      document.getElementById("conn-status").className = "connection-status error";
+    });
+  } else {
+    updateUI();
+  }
+
+  cards.forEach(card => {
+    const btn = card.querySelector(".vote-btn");
+    btn.addEventListener("click", () => {
+      if (hasVoted()) {
+        const votedId = getVotedId();
+        if (votedId === card.dataset.id) {
+          showToast("Вы уже проголосовали за этот ПВЗ!", true);
+        } else {
+          showToast("Вы уже голосовали — изменить нельзя!", true);
+        }
+        return;
+      }
+      pendingId = card.dataset.id;
+      modalName.textContent = `${pvzData[pendingId].name}`;
+      modal.classList.add("active");
+    });
+  });
+
+  document.getElementById("modal-cancel").addEventListener("click", () => {
+    modal.classList.remove("active");
+    pendingId = null;
+  });
+
+  document.getElementById("modal-confirm").addEventListener("click", async () => {
+    if (!pendingId) return;
+    modal.classList.remove("active");
+
+    if (firebaseOk) {
+      try {
+        const docRef = doc(votesRef, pendingId);
+        const snap = await getDocs(votesRef);
+        const exists = snap.docs.some(d => d.id === pendingId);
+
+        if (exists) {
+          await updateDoc(docRef, { count: increment(1) });
+        } else {
+          await setDoc(docRef, { count: 1, name: pvzData[pendingId].name });
+        }
+
+        localStorage.setItem(STORAGE_KEY, pendingId);
+        showToast("✅ Голос принят! Спасибо 🎄");
+      } catch (err) {
+        console.error(err);
+        showToast("❌ Не удалось сохранить голос", true);
+      }
+    } else {
+      currentVotes[pendingId] = (currentVotes[pendingId] || 0) + 1;
+      localStorage.setItem(STORAGE_KEY, pendingId);
+      updateUI();
+      showToast("✅ Голос принят (демо-режим)");
+    }
+    pendingId = null;
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", async () => {
+    if (!confirm("⚠️ Точно сбросить ВСЕ голоса? Это действие нельзя отменить.")) return;
+    const pwd = prompt("Введите пароль организатора:");
+    if (pwd !== "admin2027") {
+      showToast("❌ Неверный пароль", true);
+      return;
+    }
+    if (firebaseOk) {
+      try {
+        const snap = await getDocs(votesRef);
+        const promises = snap.docs.map(d => deleteDoc(d.ref));
+        await Promise.all(promises);
+        localStorage.removeItem(STORAGE_KEY);
+        showToast("✅ Все голоса сброшены");
+      } catch (err) {
+        console.error(err);
+        showToast("❌ Ошибка при сбросе", true);
+      }
+    } else {
+      currentVotes = {};
+      localStorage.removeItem(STORAGE_KEY);
+      updateUI();
+      showToast("✅ Голоса сброшены (демо)");
+    }
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      modal.classList.remove("active");
+      pendingId = null;
+    }
+  });
+</script>
+
+<script>
+  const snowContainer = document.getElementById("snowflakes");
+  const snowChars = ["❄", "❅", "❆", "✻", "✼"];
+  for (let i = 0; i < 40; i++) {
+    const flake = document.createElement("div");
+    flake.className = "snowflake";
+    flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.fontSize = (Math.random() * 1.2 + 0.6) + "em";
+    flake.style.animationDuration = (Math.random() * 8 + 6) + "s";
+    flake.style.animationDelay = Math.random() * 10 + "s";
+    flake.style.opacity = Math.random() * 0.6 + 0.3;
+    snowContainer.appendChild(flake);
+  }
+
+  const garland = document.getElementById("garland");
+  const bulbCount = Math.floor(window.innerWidth / 25);
+  for (let i = 0; i < bulbCount; i++) {
+    const bulb = document.createElement("div");
+    bulb.className = "bulb";
+    garland.appendChild(bulb);
+  }
+</script>
+
+</body>
+</html>
