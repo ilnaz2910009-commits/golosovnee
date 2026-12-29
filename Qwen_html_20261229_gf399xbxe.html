@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Битва новогодних витрин · ПВЗ 2027</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    color: #fff;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    background: radial-gradient(circle at top, rgba(255,75,43,0.2), transparent 70%);
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 700px; margin: 0 auto 24px; }
+  .stats {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .stat {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 16px 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .stat-num { font-size: 2rem; font-weight: bold; color: #ffd700; }
+  .stat-label { font-size: 0.85rem; opacity: 0.8; }
+  .cta-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: #fff;
+    padding: 16px 32px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,75,43,0.4); }
+  .cta-btn.secondary { background: rgba(255,255,255,0.15); }
+
+  /* LIVE BOARD */
+  .live-board {
+    background: rgba(0,0,0,0.3);
+    border-radius: 24px;
+    padding: 32px;
+    margin: 40px 0;
+    border: 1px solid rgba(255,215,0,0.3);
+    text-align: center;
+  }
+  .live-board h2 { color: #ffd700; margin-bottom: 16px; }
+  .leader {
+    font-size: 1.5rem;
+    margin: 16px 0;
+    min-height: 40px;
+  }
+  .leader-name { color: #ffd700; font-weight: bold; }
+  .total-votes { opacity: 0.8; font-size: 0.95rem; }
+
+  /* HOW TO */
+  .how-to {
+    background: rgba(255,255,255,0.05);
+    border-radius: 24px;
+    padding: 32px;
+    margin: 40px 0;
+  }
+  .how-to h2 { text-align: center; margin-bottom: 24px; color: #ffd700; }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .step {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+  }
+  .step-num {
+    display: inline-block;
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    border-radius: 50%;
+    line-height: 40px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .feature {
+    background: rgba(255,255,255,0.08);
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  /* VIDEO CARDS */
+  .video-section { padding: 40px 0; }
+  .video-section h2 { text-align: center; margin-bottom: 12px; font-size: 2rem; }
+  .video-section .subtitle { text-align: center; opacity: 0.8; margin-bottom: 32px; }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .video-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    transition: transform 0.3s;
+    display: flex;
+    flex-direction: column;
+  }
+  .video-card:hover { transform: translateY(-5px); }
+  .video-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background: #000;
+  }
+  .video-wrapper video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card-info { padding: 16px; color: #1a1a1a; text-align: center; flex: 1; display: flex; flex-direction: column; }
+  .card-info h3 { margin-bottom: 4px; font-size: 1.2rem; }
+  .card-info p { color: #666; font-size: 0.9rem; margin-bottom: 12px; }
+  .vote-count { font-size: 0.85rem; color: #888; margin-bottom: 12px; }
+  .vote-count strong { color: #ff416c; font-size: 1.1rem; }
+  .vote-btn {
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s;
+    margin-top: auto;
+  }
+  .vote-btn:hover:not(:disabled) { opacity: 0.9; }
+  .vote-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .vote-btn.voted { background: #4caf50; }
+
+  /* ADMIN */
+  .admin {
+    background: rgba(255,255,255,0.05);
+    border-radius: 24px;
+    padding: 24px;
+    margin: 40px 0;
+    text-align: center;
+  }
+  .admin h3 { margin-bottom: 16px; color: #ffd700; }
+  .reset-btn {
+    background: rgba(255,0,0,0.2);
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover { background: rgba(255,0,0,0.3); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    opacity: 0.7;
+    font-size: 0.9rem;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff;
+    color: #1a1a1a;
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal h3 { margin-bottom: 12px; font-size: 1.4rem; }
+  .modal p { margin-bottom: 20px; opacity: 0.8; }
+  .modal-buttons { display: flex; gap: 12px; }
+  .modal-buttons button { flex: 1; padding: 12px; border-radius: 12px; border: none; cursor: pointer; font-weight: bold; }
+  .btn-cancel { background: #eee; color: #333; }
+  .btn-confirm { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: #fff; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4caf50;
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-weight: bold;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 2000;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { background: #f44336; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>🎄 Битва новогодних витрин ПВЗ</h1>
+    <p>Улица Химиков против улицы Юбилейной, Wildberries против Ozon. Смотри видеообзоры украшенных ПВЗ и отдай единственный голос самой праздничной витрине.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label">пункта</div></div>
+      <div class="stat"><div class="stat-num">2</div><div class="stat-label">улицы</div></div>
+      <div class="stat"><div class="stat-num" id="stat-votes">0</div><div class="stat-label">голосов</div></div>
+    </div>
+    <a href="#participants" class="cta-btn">🎁 Голосовать</a>
+    <a href="#board" class="cta-btn secondary">📊 Смотреть табло →</a>
+  </section>
+
+  <!-- LIVE BOARD -->
+  <section id="board" class="live-board">
+    <h2>👑 Живое табло</h2>
+    <div class="leader" id="leader">Сейчас лидирует — <span class="leader-name">—</span> · <span id="leader-pct">0%</span></div>
+    <div class="total-votes">Всего голосов: <strong id="total-votes">0</strong> · голосование открыто постоянно</div>
+  </section>
+
+  <!-- HOW TO -->
+  <section class="how-to">
+    <h2>📋 Как голосовать</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h4>Открой ссылку</h4><p>Сайт работает с телефона и компьютера, регистрация не нужна.</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Смотри видео витрин</h4><p>У каждого пункта своё видео. Жми ▶ прямо в карточке.</p></div>
+      <div class="step"><div class="step-num">3</div><h4>Нажми «Голосовать»</h4><p>Подтверди выбор — голос мгновенно появится у всех в табло.</p></div>
+    </div>
+    <div class="features">
+      <div class="feature">🗳️ 1 устройство — 1 голос</div>
+      <div class="feature">🌐 Общее табло для всех</div>
+      <div class="feature">⚡ Обновление в реальном времени</div>
+      <div class="feature">📤 Пригласи друзей голосовать</div>
+    </div>
+  </section>
+
+  <!-- VIDEO CARDS -->
+  <section id="participants" class="video-section">
+    <h2>🎬 Видеообзоры витрин</h2>
+    <p class="subtitle">Смотри видео и жми ▶ прямо в карточке, чтобы проголосовать!</p>
+
+    <div class="video-grid">
+
+      <div class="video-card" data-id="pvz1">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/1.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №1</h3>
+          <p>Улица Химиков · Wildberries</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+      <div class="video-card" data-id="pvz2">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/2.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №2</h3>
+          <p>Улица Химиков · Ozon</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+      <div class="video-card" data-id="pvz3">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/3.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №3</h3>
+          <p>Улица Юбилейной · Wildberries</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+      <div class="video-card" data-id="pvz4">
+        <div class="video-wrapper">
+          <video controls preload="metadata" playsinline>
+            <source src="media/4.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card-info">
+          <h3>ПВЗ №4</h3>
+          <p>Улица Юбилейной · Ozon</p>
+          <div class="vote-count">Голосов: <strong class="count">0</strong></div>
+          <button class="vote-btn">🗳️ Голосовать</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="admin">
+    <h3>🎬 Кабинет организатора</h3>
+    <button class="reset-btn" id="reset-btn">🗑️ Сбросить все голоса</button>
+  </section>
+
+  <footer>
+    🎄 С наступающим 2027! Пусть победит самая праздничная витрина ❄🎁
+  </footer>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Отдать голос за <span id="modal-name">—</span>?</h3>
+    <p>⚠️ Голос один — изменить его будет нельзя</p>
+    <div class="modal-buttons">
+      <button class="btn-cancel" id="modal-cancel">Отмена</button>
+      <button class="btn-confirm" id="modal-confirm">Голосую! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // ⚠️ ЗАМЕНИ НА СВОЙ КОНФИГ ИЗ КОНСОЛИ FIREBASE
+  const firebaseConfig = {
+    apiKey: "ТВОЙ_API_KEY",
+    authDomain: "ТВОЙ_PROJECT.firebaseapp.com",
+    projectId: "ТВОЙ_PROJECT_ID",
+    storageBucket: "ТВОЙ_PROJECT.appspot.com",
+    messagingSenderId: "ТВОЙ_SENDER_ID",
+    appId: "ТВОЙ_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const votesRef = collection(db, "votes");
+
+  // Данные ПВЗ
+  const pvzData = {
+    pvz1: { name: "ПВЗ №1", street: "Улица Химиков" },
+    pvz2: { name: "ПВЗ №2", street: "Улица Химиков" },
+    pvz3: { name: "ПВЗ №3", street: "Улица Юбилейной" },
+    pvz4: { name: "ПВЗ №4", street: "Улица Юбилейной" }
+  };
+
+  const STORAGE_KEY = "pvz_vote_2027";
+  const cards = document.querySelectorAll(".video-card");
+  const modal = document.getElementById("modal");
+  const modalName = document.getElementById("modal-name");
+  const toast = document.getElementById("toast");
+
+  let pendingId = null;
+  let currentVotes = {};
+
+  // Проверка, голосовал ли уже
+  function hasVoted() {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  }
+  function getVotedId() {
+    return localStorage.getItem(STORAGE_KEY);
+  }
+
+  // Показать тост
+  function showToast(msg, isError = false) {
+    toast.textContent = msg;
+    toast.className = "toast show" + (isError ? " error" : "");
+    setTimeout(() => toast.className = "toast", 2500);
+  }
+
+  // Обновить UI карточек и табло
+  function updateUI() {
+    let total = 0;
+    let leaderId = null;
+    let leaderCount = 0;
+
+    cards.forEach(card => {
+      const id = card.dataset.id;
+      const count = currentVotes[id] || 0;
+      card.querySelector(".count").textContent = count;
+      total += count;
+      if (count > leaderCount) {
+        leaderCount = count;
+        leaderId = id;
+      }
+
+      const btn = card.querySelector(".vote-btn");
+      const votedId = getVotedId();
+      if (votedId === id) {
+        btn.textContent = "✅ Голос принят!";
+        btn.classList.add("voted");
+        btn.disabled = true;
+      } else if (hasVoted()) {
+        btn.textContent = "Вы уже голосовали";
+        btn.disabled = true;
+      } else {
+        btn.textContent = "🗳️ Голосовать";
+        btn.disabled = false;
+        btn.classList.remove("voted");
+      }
+    });
+
+    document.getElementById("stat-votes").textContent = total;
+    document.getElementById("total-votes").textContent = total;
+
+    const leaderEl = document.querySelector(".leader-name");
+    const pctEl = document.getElementById("leader-pct");
+    if (leaderId && leaderCount > 0) {
+      const pct = Math.round((leaderCount / total) * 100);
+      leaderEl.textContent = `${pvzData[leaderId].name} (${pvzData[leaderId].street})`;
+      pctEl.textContent = `${pct}%`;
+    } else {
+      leaderEl.textContent = "—";
+      pctEl.textContent = "0%";
+    }
+  }
+
+  // Слушаем изменения в Firestore в реальном времени
+  onSnapshot(votesRef, (snapshot) => {
+    currentVotes = {};
+    snapshot.forEach(docSnap => {
+      currentVotes[docSnap.id] = docSnap.data().count || 0;
+    });
+    updateUI();
+  }, (err) => {
+    console.error("Firestore error:", err);
+    showToast("Ошибка подключения к табло", true);
+  });
+
+  // Клик по кнопке "Голосовать"
+  cards.forEach(card => {
+    const btn = card.querySelector(".vote-btn");
+    btn.addEventListener("click", () => {
+      if (hasVoted()) {
+        showToast("Вы уже голосовали!", true);
+        return;
+      }
+      pendingId = card.dataset.id;
+      modalName.textContent = `${pvzData[pendingId].name} (${pvzData[pendingId].street})`;
+      modal.classList.add("active");
+    });
+  });
+
+  // Отмена в модалке
+  document.getElementById("modal-cancel").addEventListener("click", () => {
+    modal.classList.remove("active");
+    pendingId = null;
+  });
+
+  // Подтверждение голоса
+  document.getElementById("modal-confirm").addEventListener("click", async () => {
+    if (!pendingId) return;
+    modal.classList.remove("active");
+
+    try {
+      const docRef = doc(votesRef, pendingId);
+      // Если документа нет — создаём, если есть — инкрементим
+      const snap = await getDocs(votesRef);
+      const exists = snap.docs.some(d => d.id === pendingId);
+
+      if (exists) {
+        await updateDoc(docRef, { count: increment(1) });
+      } else {
+        await setDoc(docRef, { count: 1, name: pvzData[pendingId].name });
+      }
+
+      localStorage.setItem(STORAGE_KEY, pendingId);
+      showToast("✅ Голос принят!");
+    } catch (err) {
+      console.error(err);
+      showToast("Не удалось сохранить голос", true);
+    }
+    pendingId = null;
+  });
+
+  // Сброс голосов (организатор)
+  document.getElementById("reset-btn").addEventListener("click", async () => {
+    if (!confirm("⚠️ Точно сбросить ВСЕ голоса? Это действие нельзя отменить.")) return;
+    const pwd = prompt("Введите пароль организатора:");
+    if (pwd !== "admin2027") {
+      showToast("Неверный пароль", true);
+      return;
+    }
+    try {
+      const snap = await getDocs(votesRef);
+      const promises = snap.docs.map(d => deleteDoc(d.ref));
+      await Promise.all(promises);
+      localStorage.removeItem(STORAGE_KEY);
+      showToast("Все голоса сброшены");
+    } catch (err) {
+      console.error(err);
+      showToast("Ошибка при сбросе", true);
+    }
+  });
+
+  // Закрытие модалки по клику на фон
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      modal.classList.remove("active");
+      pendingId = null;
+    }
+  });
+</script>
+
+</body>
+</html>
