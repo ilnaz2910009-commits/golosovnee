@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Битва новогодних витрин · ПВЗ 2027</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --red: #d4143a;
+    --green: #0a6b3d;
+    --gold: #f4c430;
+    --dark: #0a1929;
+    --snow: #f5f9ff;
+  }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(180deg, #0a1929 0%, #1a2f4a 50%, #0a1929 100%);
+    color: var(--snow);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* Снежинки */
+  .snowflake {
+    position: fixed;
+    top: -10px;
+    color: white;
+    font-size: 1em;
+    pointer-events: none;
+    z-index: 1;
+    animation: fall linear infinite;
+    opacity: 0.7;
+  }
+  
+  @keyframes fall {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+    100% { transform: translateY(110vh) translateX(50px) rotate(360deg); }
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    position: relative;
+  }
+  
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--red), #ff3355);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 15px rgba(212, 20, 58, 0.4);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 50%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  
+  .subtitle {
+    font-size: clamp(14px, 2vw, 17px);
+    color: #b8c7d9;
+    max-width: 700px;
+    margin: 0 auto 24px;
+    line-height: 1.5;
+  }
+  
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  
+  .stat {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 10px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+  
+  .stat b { color: var(--gold); font-size: 18px; }
+  
+  .cta-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s;
+    font-family: inherit;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--red), #ff3355);
+    color: white;
+    box-shadow: 0 6px 20px rgba(212, 20, 58, 0.4);
+  }
+  
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212, 20, 58, 0.5); }
+  
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+  
+  /* Табло */
+  .board {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    margin: 30px 0;
+  }
+  
+  .board-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  
+  .board-title {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .live-dot {
+    width: 10px;
+    height: 10px;
+    background: #00ff88;
+    border-radius: 50%;
+    animation: livePulse 1.5s infinite;
+    box-shadow: 0 0 10px #00ff88;
+  }
+  
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  
+  .leader-banner {
+    background: linear-gradient(135deg, rgba(244, 196, 48, 0.2), rgba(244, 196, 48, 0.05));
+    border: 1px solid rgba(244, 196, 48, 0.3);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--gold);
+  }
+  
+  .leader-banner b { color: white; }
+  
+  .board-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .board-row:last-child { border-bottom: none; }
+  
+  .board-name {
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .crown { font-size: 18px; animation: crownBounce 2s infinite; }
+  
+  @keyframes crownBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  
+  .board-bar-wrap {
+    flex: 1;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 0 16px;
+  }
+  
+  .board-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 5px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 0;
+  }
+  
+  .board-percent {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--gold);
+    min-width: 50px;
+    text-align: right;
+  }
+  
+  .board-total {
+    text-align: center;
+    padding-top: 16px;
+    margin-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 14px;
+    color: #b8c7d9;
+  }
+  
+  .board-total b { color: white; font-size: 18px; }
+  
+  /* Карточки участников */
+  .participants {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+  }
+  
+  .card {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s;
+    position: relative;
+  }
+  
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(244, 196, 48, 0.4);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  }
+  
+  .card.leader {
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(244, 196, 48, 0.3);
+  }
+  
+  .card-video {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9/16;
+    background: #000;
+    max-height: 400px;
+  }
+  
+  .card-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  
+  .video-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a2f4a, #0a1929);
+    color: #b8c7d9;
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .video-placeholder .emoji {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+  
+  .card-body {
+    padding: 18px;
+  }
+  
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .card-sub {
+    font-size: 13px;
+    color: #b8c7d9;
+    margin-bottom: 14px;
+  }
+  
+  .card-votes {
+    font-size: 13px;
+    color: var(--gold);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  
+  .vote-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--green), #0d8a4e);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  .vote-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(10, 107, 61, 0.4);
+  }
+  
+  .vote-btn:disabled {
+    background: rgba(255, 255, 255, 0.1);
+    cursor: not-allowed;
+    color: #888;
+  }
+  
+  .vote-btn.voted {
+    background: linear-gradient(135deg, var(--gold), #e6b800);
+    color: var(--dark);
+  }
+  
+  /* Модалка */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    animation: fadeIn 0.2s;
+  }
+  
+  .modal-overlay.active { display: flex; }
+  
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  
+  .modal {
+    background: linear-gradient(180deg, #1a2f4a, #0a1929);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    animation: slideUp 0.3s;
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .modal-icon {
+    font-size: 56px;
+    margin-bottom: 12px;
+  }
+  
+  .modal h3 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  
+  .modal p {
+    color: #b8c7d9;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  
+  .modal-choice {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  
+  .modal-warning {
+    background: rgba(244, 196, 48, 0.1);
+    border: 1px solid rgba(244, 196, 48, 0.3);
+    color: var(--gold);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .modal-buttons .btn { flex: 1; justify-content: center; }
+  
+  /* Правила */
+  .rules {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    margin: 30px 0;
+  }
+  
+  .rules h2 {
+    font-size: 22px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .rule-step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  
+  .rule-step:last-child { margin-bottom: 0; }
+  
+  .rule-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--red), #ff3355);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  
+  .rule-content h4 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  
+  .rule-content p {
+    font-size: 14px;
+    color: #b8c7d9;
+    line-height: 1.5;
+  }
+  
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  
+  .feature {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 13px;
+  }
+  
+  .feature-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+  
+  /* Кабинет организатора */
+  .admin-panel {
+    display: none;
+    background: rgba(212, 20, 58, 0.08);
+    border: 1px solid rgba(212, 20, 58, 0.3);
+    border-radius: 20px;
+    padding: 24px;
+    margin: 30px 0;
+  }
+  
+  .admin-panel.active { display: block; }
+  
+  .admin-panel h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .admin-section {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  
+  .admin-section h4 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    color: var(--gold);
+  }
+  
+  .admin-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  
+  .admin-row input {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  
+  .admin-row input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  
+  .admin-btn {
+    padding: 8px 14px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  
+  .admin-btn:hover { background: #ff3355; }
+  
+  .admin-btn.danger { background: #8b0000; }
+  .admin-btn.danger:hover { background: #a00000; }
+  
+  .admin-note {
+    font-size: 12px;
+    color: #b8c7d9;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  
+  /* Футер */
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: #8899aa;
+    font-size: 14px;
+  }
+  
+  footer .tree { font-size: 24px; margin-bottom: 8px; }
+  
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #0088cc, #00aaff);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    font-family: inherit;
+  }
+  
+  .share-btn:hover { transform: translateY(-2px); }
+  
+  /* Уведомление */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: linear-gradient(135deg, var(--green), #0d8a4e);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    z-index: 200;
+    transition: transform 0.3s;
+    font-size: 14px;
+  }
+  
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  
+  @media (max-width: 600px) {
+    .board-row { grid-template-columns: 1fr; gap: 8px; }
+    .board-bar-wrap { margin: 0; }
+    .board-percent { text-align: left; }
+    .card-video { max-height: 350px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <header>
+    <div class="badge">🎁 Новогодний конкурс · голосование открыто</div>
+    <h1>🎄 Битва новогодних витрин ПВЗ</h1>
+    <p class="subtitle">
+      Улица Химиков против улицы Юбилейной, Wildberries против Ozon. Смотри видеообзоры украшенных пунктов выдачи — рисунки на окнах, ёлки из снежинок, гирлянды и мишура — и отдай единственный голос самой праздничной витрине.
+    </p>
+    
+    <div class="stats">
+      <div class="stat"><b>4</b> пункта</div>
+      <div class="stat"><b>2</b> улицы</div>
+      <div class="stat"><b id="totalVotesStat">0</b> голосов</div>
+    </div>
+    
+    <div class="cta-buttons">
+      <a href="#participants" class="btn btn-primary">🎁 Голосовать</a>
+      <a href="#board" class="btn btn-secondary">📊 Смотреть табло →</a>
+    </div>
+  </header>
+  
+  <!-- Живое табло -->
+  <section id="board" class="board">
+    <div class="board-header">
+      <div class="board-title">
+        <span class="live-dot"></span>
+        Живое табло
+      </div>
+      <div class="leader-banner" id="leaderBanner">
+        👑 Сейчас лидирует — <b id="leaderName">—</b> · <b id="leaderPercent">0%</b>
+      </div>
+    </div>
+    <div id="boardRows"></div>
+    <div class="board-total">
+      Всего голосов: <b id="totalVotesBoard">0</b> · дедлайна нет — голосование открыто постоянно
+    </div>
+  </section>
+  
+  <!-- Участники -->
+  <section id="participants">
+    <div class="participants" id="cardsGrid"></div>
+  </section>
+  
+  <!-- Правила -->
+  <section class="rules">
+    <h2>📋 Как голосовать</h2>
+    
+    <div class="rule-step">
+      <div class="rule-num">1</div>
+      <div class="rule-content">
+        <h4>Открой ссылку</h4>
+        <p>Ты уже здесь! Сайт работает с телефона и компьютера, регистрация не нужна — просто листай к участникам.</p>
+      </div>
+    </div>
+    
+    <div class="rule-step">
+      <div class="rule-num">2</div>
+      <div class="rule-content">
+        <h4>Смотри видео витрин</h4>
+        <p>У каждого пункта — своё видео с обходом украшения: рисунки на окнах, олени из снежинок, гирлянды-шторы и мишура. Жми ▶ прямо в карточке.</p>
+      </div>
+    </div>
+    
+    <div class="rule-step">
+      <div class="rule-num">3</div>
+      <div class="rule-content">
+        <h4>Нажми «Голосовать»</h4>
+        <p>Подтверди выбор — и голос сразу попадёт в табло. Проценты и лидер пересчитываются в тот же миг.</p>
+      </div>
+    </div>
+    
+    <div class="features">
+      <div class="feature"><span class="feature-icon">🗳️</span>1 устройство — 1 голос</div>
+      <div class="feature"><span class="feature-icon">∞</span>Без дедлайна</div>
+      <div class="feature"><span class="feature-icon">⚡</span>Результаты — сразу</div>
+    </div>
+    
+    <button class="share-btn" onclick="shareLink()">📤 Пригласить друзей голосовать</button>
+  </section>
+  
+  <!-- Кабинет организатора -->
+  <section id="adminPanel" class="admin-panel">
+    <h2>🎬 Кабинет организатора</h2>
+    
+    <div class="admin-section">
+      <h4>📹 Ссылки на видео участников</h4>
+      <div id="adminVideoInputs"></div>
+      <p class="admin-note">
+        ⚠️ Вставьте прямую ссылку на mp4-файл. Локальные файлы из папки <code>media/</code> (1.mp4 … 4.mp4) подхватываются автоматически, если ссылки не указаны.
+      </p>
+    </div>
+    
+    <div class="admin-section">
+      <h4>🗳️ Управление голосами (демо-режим)</h4>
+      <div id="adminVoteControls"></div>
+      <p class="admin-note">
+        Голоса хранятся в localStorage этого браузера. Используйте для демонстрации.
+      </p>
+      <button class="admin-btn danger" onclick="resetAllVotes()" style="margin-top: 10px;">🗑️ Сбросить все голоса</button>
+    </div>
+  </section>
+  
+  <footer>
+    <div class="tree">🎄</div>
+    <div>С наступающим 2027! Пусть победит самая праздничная витрина ❄</div>
+  </footer>
+  
+</div>
+
+<!-- Модалка подтверждения -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-icon">🎁</div>
+    <h3>Отдать голос за</h3>
+    <div class="modal-choice" id="modalChoice">—</div>
+    <div class="modal-warning">
+      ⚠️ Голос один — изменить его будет нельзя
+    </div>
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="confirmVote()">Голосую! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Тост -->
+<div class="toast" id="toast">✅ Голос принят!</div>
+
+<script>
+  // === Данные участников ===
+  const participants = [
+    { id: 1, name: 'Химиков · Wildberries', icon: '❄', street: 'Химиков', brand: 'Wildberries', video: 'media/1.mp4' },
+    { id: 2, name: 'Химиков · Ozon', icon: '❄', street: 'Химиков', brand: 'Ozon', video: 'media/2.mp4' },
+    { id: 3, name: 'Юбилейная · Ozon', icon: '❅', street: 'Юбилейная', brand: 'Ozon', video: 'media/3.mp4' },
+    { id: 4, name: 'Юбилейная · Wildberries', icon: '❆', street: 'Юбилейная', brand: 'Wildberries', video: 'media/4.mp4' }
+  ];
+  
+  const STORAGE_KEY_VOTES = 'pvz2027_votes';
+  const STORAGE_KEY_USER = 'pvz2027_user_vote';
+  const STORAGE_KEY_VIDEOS = 'pvz2027_videos';
+  
+  let pendingVote = null;
+  
+  // === Загрузка/сохранение голосов ===
+  function loadVotes() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY_VOTES);
+      if (!data) return { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const parsed = JSON.parse(data);
+      // Гарантируем наличие всех ключей
+      return {
+        1: Number(parsed[1]) || 0,
+        2: Number(parsed[2]) || 0,
+        3: Number(parsed[3]) || 0,
+        4: Number(parsed[4]) || 0
+      };
+    } catch (e) {
+      console.error('Ошибка загрузки голосов:', e);
+      return { 1: 0, 2: 0, 3: 0, 4: 0 };
+    }
+  }
+  
+  function saveVotes(votes) {
+    try {
+      localStorage.setItem(STORAGE_KEY_VOTES, JSON.stringify(votes));
+    } catch (e) {
+      console.error('Ошибка сохранения голосов:', e);
+    }
+  }
+  
+  function getUserVote() {
+    try {
+      const v = localStorage.getItem(STORAGE_KEY_USER);
+      return v ? Number(v) : null;
+    } catch (e) { return null; }
+  }
+  
+  function setUserVote(id) {
+    try {
+      localStorage.setItem(STORAGE_KEY_USER, String(id));
+    } catch (e) { console.error(e); }
+  }
+  
+  function loadCustomVideos() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY_VIDEOS);
+      return data ? JSON.parse(data) : {};
+    } catch (e) { return {}; }
+  }
+  
+  function saveCustomVideos(videos) {
+    try {
+      localStorage.setItem(STORAGE_KEY_VIDEOS, JSON.stringify(videos));
+    } catch (e) { console.error(e); }
+  }
+  
+  // === Получение URL видео ===
+  function getVideoUrl(p) {
+    const custom = loadCustomVideos();
+    if (custom[p.id]) return custom[p.id];
+    return p.video;
+  }
+  
+  // === Рендер карточек ===
+  function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    const votes = loadVotes();
+    const userVote = getUserVote();
+    const total = Object.values(votes).reduce((a, b) => a + b, 0);
+    
+    grid.innerHTML = participants.map(p => {
+      const v = votes[p.id] || 0;
+      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+      const isVoted = userVote === p.id;
+      const canVote = !userVote;
+      const videoUrl = getVideoUrl(p);
+      
+      return `
+        <div class="card" data-id="${p.id}">
+          <div class="card-video">
+            <video controls playsinline preload="metadata" poster="">
+              <source src="${videoUrl}" type="video/mp4">
+            </video>
+            <div class="video-placeholder" style="display:none;">
+              <div class="emoji">🎬</div>
+              <div>Видео загружается организатором</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${p.icon} ${p.name}</div>
+            <div class="card-sub">ул. ${p.street} · ${p.brand}</div>
+            <div class="card-votes">🎁 ${v} ${pluralVotes(v)} · ${pct}%</div>
+            <button class="vote-btn ${isVoted ? 'voted' : ''}" 
+                    onclick="openVoteModal(${p.id})" 
+                    ${!canVote && !isVoted ? 'disabled' : ''} 
+                    ${isVoted ? 'disabled' : ''}>
+              ${isVoted ? '✅ Ваш голос' : (canVote ? '🎁 Голосовать' : '🔒 Уже проголосовали')}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    // Обработка ошибок видео
+    grid.querySelectorAll('video').forEach(video => {
+      const placeholder = video.parentElement.querySelector('.video-placeholder');
+      video.addEventListener('error', () => {
+        video.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'flex';
+      });
+      video.addEventListener('loadeddata', () => {
+        if (placeholder) placeholder.style.display = 'none';
+      });
+      // Если источник не загрузился за 3 секунды — показываем плейсхолдер
+      setTimeout(() => {
+        if (video.readyState === 0 && !video.src) {
+          video.style.display = 'none';
+          if (placeholder) placeholder.style.display = 'flex';
+        }
+      }, 3000);
+    });
+  }
+  
+  // === Рендер табло ===
+  function renderBoard() {
+    const votes = loadVotes();
+    const total = Object.values(votes).reduce((a, b) => a + b, 0);
+    const rows = document.getElementById('boardRows');
+    
+    // Находим лидера
+    let leaderId = null, maxVotes = -1;
+    participants.forEach(p => {
+      if ((votes[p.id] || 0) > maxVotes) {
+        maxVotes = votes[p.id] || 0;
+        leaderId = p.id;
+      }
+    });
+    if (maxVotes === 0) leaderId = null;
+    
+    rows.innerHTML = participants.map(p => {
+      const v = votes[p.id] || 0;
+      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+      const isLeader = p.id === leaderId;
+      
+      return `
+        <div class="board-row">
+          <div class="board-name">
+            ${isLeader ? '<span class="crown">👑</span>' : ''}
+            ${p.icon} ${p.name}
+          </div>
+          <div style="display: flex; align-items: center; flex: 1; gap: 12px;">
+            <div class="board-bar-wrap">
+              <div class="board-bar" style="width: ${pct}%;"></div>
+            </div>
+            <div class="board-percent">${pct}%</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    // Обновляем баннер лидера
+    const leaderName = document.getElementById('leaderName');
+    const leaderPercent = document.getElementById('leaderPercent');
+    const leaderBanner = document.getElementById('leaderBanner');
+    
+    if (leaderId) {
+      const leader = participants.find(p => p.id === leaderId);
+      const pct = total > 0 ? Math.round((maxVotes / total) * 100) : 0;
+      leaderName.textContent = leader.name;
+      leaderPercent.textContent = pct + '%';
+      leaderBanner.style.display = 'block';
+    } else {
+      leaderBanner.style.display = 'none';
+    }
+    
+    // Обновляем счётчики
+    document.getElementById('totalVotesBoard').textContent = total;
+    document.getElementById('totalVotesStat').textContent = total;
+  }
+  
+  // === Модалка ===
+  function openVoteModal(id) {
+    if (getUserVote()) {
+      showToast('⚠️ Вы уже проголосовали');
+      return;
+    }
+    const p = participants.find(x => x.id === id);
+    pendingVote = id;
+    document.getElementById('modalChoice').textContent = p.icon + ' ' + p.name;
+    document.getElementById('modal').classList.add('active');
+  }
+  
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    pendingVote = null;
+  }
+  
+  function confirmVote() {
+    if (pendingVote === null) return;
+    if (getUserVote()) {
+      showToast('⚠️ Вы уже проголосовали');
+      closeModal();
+      return;
+    }
+    
+    const votes = loadVotes();
+    votes[pendingVote] = (votes[pendingVote] || 0) + 1;
+    saveVotes(votes);
+    setUserVote(pendingVote);
+    
+    closeModal();
+    renderCards();
+    renderBoard();
+    
+    const p = participants.find(x => x.id === pendingVote);
+    showToast(`🎉 Голос за «${p.name}» принят!`);
+    
+    // Конфетти-эффект
+    celebrate();
+  }
+  
+  // === Тост ===
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+  
+  // === Склонение ===
+  function pluralVotes(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'голос';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'голоса';
+    return 'голосов';
+  }
+  
+  // === Поделиться ===
+  function shareLink() {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({
+        title: '🎄 Битва новогодних витрин ПВЗ 2027',
+        text: 'Голосуй за самую праздничную витрину!',
+        url: url
+      }).catch(() => copyLink(url));
+    } else {
+      copyLink(url);
+    }
+  }
+  
+  function copyLink(url) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('🔗 Ссылка скопирована!');
+    }).catch(() => {
+      prompt('Скопируйте ссылку:', url);
+    });
+  }
+  
+  // === Сброс голосов ===
+  function resetAllVotes() {
+    if (!confirm('Сбросить ВСЕ голоса? Это действие нельзя отменить.')) return;
+    localStorage.removeItem(STORAGE_KEY_VOTES);
+    localStorage.removeItem(STORAGE_KEY_USER);
+    renderCards();
+    renderBoard();
+    showToast('🗑️ Все голоса сброшены');
+  }
+  
+  // === Кабинет организатора ===
+  function initAdmin() {
+    if (window.location.hash !== '#admin1') return;
+    
+    const panel = document.getElementById('adminPanel');
+    panel.classList.add('active');
+    
+    // Поля для видео
+    const videoInputs = document.getElementById('adminVideoInputs');
+    const customVideos = loadCustomVideos();
+    
+    videoInputs.innerHTML = participants.map(p => {
+      const val = customVideos[p.id] || '';
+      return `
+        <div class="admin-row">
+          <input type="url" placeholder="${p.name} — URL видео (mp4)" 
+                 value="${val}" data-id="${p.id}" onchange="updateVideoUrl(this)">
+        </div>
+      `;
+    }).join('');
+    
+    // Контролы голосов
+    const votes = loadVotes();
+    const voteControls = document.getElementById('adminVoteControls');
+    voteControls.innerHTML = participants.map(p => `
+      <div class="admin-row">
+        <span style="font-size: 14px;">${p.icon} ${p.name}: <b id="adminCount_${p.id}">${votes[p.id] || 0}</b></span>
+        <div style="display: flex; gap: 4px;">
+          <button class="admin-btn" onclick="addDemoVote(${p.id}, 1)">+1</button>
+          <button class="admin-btn" onclick="addDemoVote(${p.id}, 10)">+10</button>
+          <button class="admin-btn danger" onclick="addDemoVote(${p.id}, -1)">−1</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  function updateVideoUrl(input) {
+    const id = Number(input.dataset.id);
+    const url = input.value.trim();
+    const custom = loadCustomVideos();
+    if (url) {
+      custom[id] = url;
+    } else {
+      delete custom[id];
+    }
+    saveCustomVideos(custom);
+    renderCards();
+    showToast('✅ Видео обновлено');
+  }
+  
+  function addDemoVote(id, delta) {
+    const votes = loadVotes();
+    votes[id] = Math.max(0, (votes[id] || 0) + delta);
+    saveVotes(votes);
+    renderCards();
+    renderBoard();
+    const countEl = document.getElementById('adminCount_' + id);
+    if (countEl) countEl.textContent = votes[id];
+  }
+  
+  // === Снежинки ===
+  function createSnowflakes() {
+    const flakes = ['❄', '❅', '❆', '✻', '✼'];
+    const count = window.innerWidth < 600 ? 20 : 40;
+    
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.fontSize = (Math.random() * 14 + 8) + 'px';
+      flake.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      flake.style.animationDelay = Math.random() * 10 + 's';
+      flake.style.opacity = Math.random() * 0.6 + 0.2;
+      document.body.appendChild(flake);
+    }
+  }
+  
+  // === Конфетти ===
+  function celebrate() {
+    const colors = ['#d4143a', '#f4c430', '#0a6b3d', '#fff', '#00aaff'];
+    for (let i = 0; i < 50; i++) {
+      const conf = document.createElement('div');
+      conf.style.cssText = `
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        left: 50%;
+        top: 50%;
+        pointer-events: none;
+        z-index: 150;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+      `;
+      document.body.appendChild(conf);
+      
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = Math.random() * 300 + 200;
+      const dx = Math.cos(angle) * velocity;
+      const dy = Math.sin(angle) * velocity - 200;
+      
+      conf.animate([
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy + 500}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+      ], {
+        duration: 1500 + Math.random() * 1000,
+        easing: 'cubic-bezier(0.1, 0.5, 0.3, 1)'
+      }).onfinish = () => conf.remove();
+    }
+  }
+  
+  // === Закрытие модалки по клику вне ===
+  document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target.id === 'modal') closeModal();
+  });
+  
+  // === Закрытие по Escape ===
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+  
+  // === Инициализация ===
+  document.addEventListener('DOMContentLoaded', () => {
+    createSnowflakes();
+    renderCards();
+    renderBoard();
+    initAdmin();
+    
+    // Если пользователь уже голосовал — показываем тост
+    if (getUserVote()) {
+      setTimeout(() => {
+        showToast('✅ Вы уже проголосовали — спасибо!');
+      }, 1000);
+    }
+  });
+  
+  // Обновление при возврате на вкладку (синхронизация между вкладками)
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY_VOTES || e.key === STORAGE_KEY_USER) {
+      renderCards();
+      renderBoard();
+    }
+  });
+</script>
+
+</body>
+</html>
